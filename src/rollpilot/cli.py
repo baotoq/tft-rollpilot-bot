@@ -1,0 +1,111 @@
+"""Offline command-line entry point for inspection and recommendations."""
+
+from __future__ import annotations
+
+import argparse
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
+from dataclasses import asdict
+import json
+import os
+from pathlib import Path
+import sys
+
+from .decision import Recommendation, TargetList, decide, validate_targets
+from .domain import RollPilotError, Shop
+
+
+class _Parser(argparse.ArgumentParser):
+    def error(self, message: str) -> None:
+        raise RollPilotError("invalid_arguments", message)
+
+
+def _parser() -> _Parser:
+    parser = _Parser(prog="rollpilot", allow_abbrev=False)
+    commands = parser.add_subparsers(dest="command", required=True)
+    inspect = commands.add_parser("inspect", help="Read the five shop slots.", allow_abbrev=False)
+    recommend = commands.add_parser(
+        "recommend", help="Read the shop and recommend whether to reroll.", allow_abbrev=False
+    )
+    for command in (inspect, recommend):
+        command.add_argument("image", metavar="IMAGE", help="Original saved screenshot.")
+        command.add_argument("--json", action="store_true", help="Write structured JSON.")
+    recommend.add_argument("--target", metavar="NAME", action="append", default=[],
+                           help="Canonical target name. Repeat for multiple targets.")
+    return parser
+
+
+@contextmanager
+def _quiet_native_stderr() -> Iterator[None]:
+    # OpenCV and its decoders can bypass Python's stderr when an image is corrupt.
+    with open(os.devnull, "wb") as sink:
+        saved = os.dup(2)
+        try:
+            os.dup2(sink.fileno(), 2)
+            yield
+        finally:
+            os.dup2(saved, 2)
+            os.close(saved)
+
+
+def _print_error(error: RollPilotError, json_output: bool) -> None:
+    if json_output:
+        detail = {"code": error.code, "message": str(error)}
+        if error.invalid_names is not None:
+            detail["invalid_names"] = error.invalid_names
+        print(json.dumps({"error": detail}), file=sys.stderr)
+    else:
+        message = str(error).replace("\r", r"\r").replace("\n", r"\n")
+        print(f"Error [{error.code}]. {message}", file=sys.stderr)
+
+
+def _render(
+    shop: Shop, json_output: bool, targets: TargetList | None, recommendation: Recommendation | None
+) -> str:
+    screenshot = shop.screenshot
+    if json_output:
+        payload = {
+            **asdict(screenshot), "profile_id": shop.profile.profile_id,
+            "slots": [asdict(slot) for slot in shop.slots],
+        }
+        if targets is not None and recommendation is not None:
+            payload["targets"] = targets.canonical
+            payload["recommendation"] = asdict(recommendation)
+        return json.dumps(payload)
+
+    lines = [f"{screenshot.image} ({screenshot.width} × {screenshot.height} px)"]
+    for slot in shop.slots:
+        label = slot.name if slot.state == "champion" else {
+            "empty": "Confirmed empty", "unknown": "Unknown",
+        }[slot.state]
+        lines.append(f"{slot.index}. {list(slot.box)} {label}")
+    if recommendation is not None:
+        label = {"stop": "Stop", "reroll": "Reroll",
+                 "insufficient_information": "Insufficient information"}[recommendation.outcome]
+        lines.append(f"{label} — {recommendation.reason}")
+    return "\n".join(lines)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    options = args[:args.index("--")] if "--" in args else args
+    json_output = "--json" in options
+    try:
+        parsed = _parser().parse_args(args)
+        json_output = parsed.json
+        with _quiet_native_stderr():
+            from .vision import inspect_image, load_profile
+
+            override = os.environ.get("ROLLPILOT_PROFILE")
+            profile = load_profile(Path(override) if override else None)
+            targets = None
+            if parsed.command == "recommend":
+                names = (entry.name for entry in profile.metadata.catalog)
+                targets = validate_targets(parsed.target, names)
+            shop = inspect_image(parsed.image, profile)
+        recommendation = decide(shop.slots, targets.canonical) if targets is not None else None
+        print(_render(shop, json_output, targets, recommendation))
+    except RollPilotError as error:
+        _print_error(error, json_output)
+        return error.status
+    return 0

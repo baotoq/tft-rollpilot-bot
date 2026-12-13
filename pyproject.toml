@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rollpilot"
+version = "0.1.0"
+description = "Inspect a saved TFT Mobile shop screenshot and recommend whether to reroll."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2,<3",
+    "opencv-python-headless>=4.10,<5",
+]
+
+[project.scripts]
+rollpilot = "rollpilot.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rollpilot"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
