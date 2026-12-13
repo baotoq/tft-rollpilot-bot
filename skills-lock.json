@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "android-emulator-qa": {
+      "commit": "31d70cc1dabdeb08f4e12e9b2209de4d262e7f96",
+      "computedHash": "ea580b111e3e6a255f0259d7f7781832db9a711d452f2b37764af7331dbdd15c",
+      "skillPath": "plugins/test-android-apps/skills/android-emulator-qa/SKILL.md",
+      "source": "openai/plugins",
+      "sourceType": "github"
+    },
+    "computer-vision-opencv": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "91752d0ea85cca91c07e09bdc2f0c2a814779e01e0f6cd817c6ae3a072ed725f",
+      "skillPath": "computer-vision-opencv/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

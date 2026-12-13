@@ -1,0 +1,36 @@
+{
+  "name": "tft-rollpilot-bot",
+  "interface": {
+    "displayName": "TFT Rollpilot Bot"
+  },
+  "plugins": [
+    {
+      "name": "andrej-karpathy-skills",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/multica-ai/andrej-karpathy-skills.git",
+        "sha": "2c606141936f1eeef17fa3043a72095b4765b9c2"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "python-development",
+      "description": "Modern Python development with Python 3.12+, Django, FastAPI, async patterns, and production best practices",
+      "source": {
+        "source": "git-subdir",
+        "path": "./plugins/python-development",
+        "url": "https://github.com/wshobson/agents.git",
+        "sha": "36715e2bc3094d584612ec4cf91d290bfb526ac8"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_USE"
+      },
+      "category": "Coding"
+    }
+  ]
+}

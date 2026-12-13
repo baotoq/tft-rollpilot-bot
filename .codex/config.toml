@@ -1,0 +1,5 @@
+[plugins."andrej-karpathy-skills@tft-rollpilot-bot"]
+enabled = true
+
+[plugins."python-development@tft-rollpilot-bot"]
+enabled = true
