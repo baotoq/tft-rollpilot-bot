@@ -1,50 +1,72 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# TFT RollPilot Bot Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Shop Reroll Scope
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+The MVP MUST locate all five shop slots in TFT Mobile screenshots at one documented
+resolution, identify the offered champions, and recommend whether to reroll or stop
+against a caller-supplied list of target champions. Changes to that scope MUST be
+recorded in the feature specification.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Saved Screenshots First
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Shop detection, champion recognition, and the resulting recommendation MUST be
+verifiable from saved screenshots without an Android connection. Changes to those
+behaviors MUST be verified on saved screenshots before emulator or device testing.
+Verification MUST compare the five slot results against the source image and check
+the recommendation against the supplied target list.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Explicit Recognition Outcomes
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+Recognition results MUST be reported in screen order and be traceable to the five
+slots in the source screenshot. The output MUST distinguish an unidentified champion
+from a recognized champion and MUST identify unsupported input such as an image at
+the wrong resolution. An unidentified slot MUST NOT be treated as proof that a
+target champion is absent.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Testable Recommendation Rules
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+The reroll decision MUST be testable with slot results and a target champion list
+without loading an image or connecting a device. The feature specification MUST
+define the expected outcome for a target match, no match, and incomplete recognition.
+Changes to the decision rules MUST verify each affected case.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Separate Recommendations and Device Input
+
+The MVP MUST report recommendations. Recognition and recommendation code MUST
+operate independently of live screen capture and device input. Live capture and
+input testing MUST use an explicit device test path, so running against a saved
+screenshot cannot send an input event.
+
+## Technology and Device Constraints
+
+- The implementation MUST use Python 3.12 and `uv` for environment and dependency
+  management, and OpenCV for image processing and shop-slot detection.
+- Live validation MUST use ADB with an Android emulator or device. Record the tested
+  screenshot resolution and device configuration with the live validation results.
+
+## Development and Review
+
+- Feature specifications MUST state observable acceptance criteria. Changes that
+  affect recognition MUST document the supported image resolution and identify the
+  screenshot cases used for verification.
+- Reviews MUST record which relevant checks ran and their results. For changes to
+  detection, recognition, or recommendations, record the saved-screenshot results.
+  For changes to live capture or device input, also record the live validation
+  results. Any required check that could not run MUST be identified for the reviewer.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+- This constitution governs project specifications, implementation plans, and reviews.
+  Reviewers MUST check applicable principles and record any deviations for maintainer
+  resolution before approval.
+- Amendments MUST document the proposed change, its rationale, the affected
+  principles or sections, and any migration needed for work in progress. A project
+  maintainer MUST approve amendments.
+- Use semantic versioning for amendments. Increment MAJOR for incompatible changes
+  to governance or principles, MINOR for new principles or materially expanded
+  guidance, and PATCH for clarifications that preserve requirements. Preserve the
+  ratification date and update the amendment date for each amendment.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-13 | **Last Amended**: 2026-12-13
