@@ -22,6 +22,8 @@ uv run --locked rollpilot recommend shop.png --target 'Champion Name' --json
 
 Replace `Champion Name` with a champion in the profile catalog. Repeat `--target` for additional champions. Inspection shows each slot's original pixel box and either a champion name, Confirmed empty, or Unknown. A recommendation points to every matched target slot or every slot that needs another look. Reroll requires five known slots and no target match.
 
+The [public-image demo](reports/calibration.md#public-image-demo) provides a reproducible trial on two historical Set 3 shops with a five-champion profile.
+
 ## Verify
 
 ```sh
