@@ -37,6 +37,9 @@ def _parser() -> _Parser:
                                allow_abbrev=False)
     meta.add_argument("match", type=Path, help="Completed match JSON with exact set, patch and locale.")
     meta.add_argument("--html", type=Path, help="Save a new private HTML comparison.")
+    form = commands.add_parser("meta-form", help="Create an offline form for completed final boards.",
+                               allow_abbrev=False)
+    form.add_argument("--html", type=Path, required=True, help="New self-contained HTML file.")
     demo = commands.add_parser("demo", help="Try a synthetic offline review.", allow_abbrev=False)
     demo.add_argument("directory", type=Path, help="New local directory for the sample.")
     prepare = commands.add_parser("calibrate", help="Compile manually labeled local references.", allow_abbrev=False)
@@ -63,7 +66,7 @@ def _parser() -> _Parser:
                                     allow_abbrev=False)
     benchmark.add_argument("--split", choices=("all", "tuning", "heldout"), default="all")
     benchmark.add_argument("--output", type=Path, required=True, help="New local directory; no data inputs.")
-    for command in (inspect, recommend, review, demo, prepare, arena, benchmark, evaluation, experiment, meta):
+    for command in (inspect, recommend, review, demo, prepare, arena, benchmark, evaluation, experiment, meta, form):
         command.add_argument("--json", action="store_true", help="Write structured JSON.")
     for command in (recommend, review):
         command.add_argument("--target", metavar="NAME", action="append", default=[],
@@ -129,6 +132,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         parsed = _parser().parse_args(args)
         json_output = parsed.json
+        if parsed.command == "meta-form":
+            from .meta_form import export
+            info = export(parsed.html)
+            print(json.dumps(info, sort_keys=True) if json_output else
+                  f"Post-match form · {info['snapshot']}: {str(parsed.html)!r}")
+            return 0
         if parsed.command == "meta-review":
             from . import meta_review
             report = meta_review.review(parsed.match, parsed.html)

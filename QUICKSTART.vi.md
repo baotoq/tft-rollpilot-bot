@@ -1,6 +1,21 @@
-# RollPilot 0.2.0rc6 · chạy thử offline
+# RollPilot 0.2.0rc7 · chạy thử offline
 
 **Chưa phải GA.** Bản này phân tích ảnh đã lưu sau trận, không đăng nhập, không can thiệp game, không tự bấm roll. Không cần đưa ảnh cá nhân lên mạng.
+
+## Nhập đội hình bằng form, không cần sửa JSON
+
+Mở **RollPilot-RC7.html** bằng trình duyệt có JavaScript. Bản xem trước tệp có thể không chạy form. Chọn **Điền ví dụ → Đối chiếu sau trận** để xem một trận mẫu.
+
+Với trận của bạn, chọn **Sửa đội hình → Nhập lại** nếu đang xem ví dụ. Điền đúng bản đã chơi, hạng cuối và xác nhận trận đã kết thúc ở Set 19. Nhập tên tiếng Anh, mỗi tướng một dòng. **Chưa rõ** là chưa ghi trang bị, **Không đồ** xác nhận không có đồ, **Nhập đồ** nhận tối đa 3 món cách nhau bằng dấu chấm phẩy (;).
+
+Bản này chỉ hỗ trợ **Set 19 · 19.2 · en_US**. Mở **Nguồn & phiên bản** để xem dữ liệu tham khảo. **Xuất JSON** hiển thị bản ghi để bạn tự sao chép. Tệp không tự lưu; **Nhập lại** xoá dữ liệu trên form.
+
+Tạo tệp mới từ mã nguồn nếu cần:
+
+```sh
+uv sync --locked --python 3.12
+uv run --locked rollpilot meta-form --html RollPilot-RC7.html
+```
 
 ## Đối chiếu sau trận · TFT 19.2
 

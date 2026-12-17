@@ -1,6 +1,17 @@
 # RollPilot · offline review
 
-**0.2.0rc6, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
+**0.2.0rc7, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
+
+## Fill in a completed board offline (no JSON editing)
+
+Open the standalone `RollPilot-RC7.html` in a browser with JavaScript, or generate a fresh file:
+
+```sh
+uv sync --locked --python 3.12
+uv run --locked rollpilot meta-form --html RollPilot-RC7.html
+```
+
+Select **Điền ví dụ** and then **Đối chiếu sau trận** for the fictional example. For your own completed board, enter the actual patch, placement and distinct English unit names. The form is pinned to **Set 19 · 19.2 · en_US**. No external requests, game capture or automatic storage. Optional JSON export displays the record for manual copying. [Details and limits](docs/META_REVIEW.md#offline-form--rc7)
 
 ## Review a completed board against the December 17, 2026 snapshot
 

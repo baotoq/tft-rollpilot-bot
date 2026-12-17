@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT_HASH__'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>RollPilot · Đối chiếu sau trận</title>
+<style>
+:root{color-scheme:dark;--ink:#f2f6fb;--dim:#b5c7d8;--mint:#89eed2;--border:#334657;
+font:15px/1.48 system-ui,-apple-system,sans-serif;background:#08141e;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0}main{max-width:820px;padding:20px 16px 40px;margin:auto}
+[hidden]{display:none!important}.line,nav,.action{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{font-weight:800;letter-spacing:-.03em;margin:0 0 16px;font-size:17px}
+small,.dim,p,footer{color:var(--dim)}nav small,.label{font-weight:700;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mint)}
+nav .dot{border-radius:50%;background:var(--mint);display:inline-block;width:8px;height:8px;margin:0 6px 1px 0}
+h1,h2,p,fieldset,legend{margin:0;padding:0}h1{font-size:clamp(26px,5vw,38px);letter-spacing:-.04em;line-height:1.14;margin:6px 0}
+h2,legend{font-weight:750;font-size:18px;letter-spacing:-.02em}p{font-size:14px}
+.panel,article,header{padding:17px;border-radius:16px;margin:0 0 12px;background:#102333;border:1px solid var(--border)}
+header{background:linear-gradient(130deg,#193346 20%,#163737)}
+input,button,select{font:inherit;font-size:16px;border-radius:10px;min-height:44px;padding:9px 11px;border:1px solid #476077;
+color:var(--ink);background:#091a29;max-width:100%;min-width:0}
+textarea{display:block;font:16px/1.4 monospace;background:#091a29;color:var(--ink);border:1px solid #476077;border-radius:10px;padding:9px;width:100%;max-width:100%;margin-top:4px}
+input,select{width:100%;display:block;margin-top:4px}input::placeholder{color:#92a8bf}
+label{display:block;font-size:13px;font-weight:600;color:var(--dim);min-width:0}
+button{font-size:14px;font-weight:650;background:#203a50;cursor:pointer;border:1px solid #41607a}
+.primary{background:var(--mint);color:#08201e;border-color:var(--mint);font-size:16px;flex:1}
+button:active{transform:translateY(1px)}:focus-visible{outline:3px solid #95cffe;outline-offset:2px}
+.check{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:500;font-size:14px;color:var(--ink)}
+.check input{width:21px;height:21px;min-height:0;accent-color:var(--mint);margin:0;flex-shrink:0}
+.pair,.unit{display:grid;grid-template-columns:1fr 1fr;gap:10px}.unit{grid-template-columns:1fr 1fr auto;
+padding:12px 0;border-bottom:1px solid var(--border);align-items:end}.unit:last-child{border:0}
+.list{grid-column:1/-1}.del{min-width:44px;font-size:21px;padding:4px;color:#c7d8e7;background:none}
+.help{font-size:13px;margin:5px 0}.compact{font-size:13px;min-height:38px}.action{margin:14px 0}
+#feedback{color:#ffbaa8;font-size:14px;font-weight:650;margin:10px 0;overflow-wrap:anywhere}
+#status{color:var(--mint);font-weight:600;margin:4px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.chip{border-radius:8px;background:#20394e;padding:5px 9px;
+font-weight:600;font-size:14px;color:#d0dae7}.match{color:#9af5d9;background:#17483f}
+.count{color:var(--mint);font-size:15px}.item{margin-top:6px}
+footer{font-size:13px;margin-top:18px}summary{cursor:pointer;color:#bbdafe;font-weight:600;padding:7px 0}
+code{display:block;font-size:12px;overflow-wrap:anywhere;margin-bottom:10px}
+@media(max-width:520px){main{padding:14px 10px 30px}nav{margin:0 3px 10px}
+.panel,article,header{padding:13px}.pair,.unit{gap:6px}.unit{grid-template-columns:1fr 1fr 42px}
+select,input{padding:8px 6px}.unit button{min-width:42px}.action{gap:6px}.line{gap:6px}
+h2{font-size:17px}.compact{padding:8px}.primary{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<nav><span><span class="dot"></span>RollPilot</span><small>Offline · Sau trận</small></nav>
+<noscript>Cần mở tệp HTML trong trình duyệt cho phép JavaScript. Bản xem trước có thể không hỗ trợ nhập liệu.</noscript>
+<div id="editor" hidden>
+<header>
+<div class="label scope"></div>
+<h1>Đội hình cuối trận</h1>
+<p>Nhập tướng và đồ bằng tiếng Anh để so với 3 nhóm tham khảo. Không cần tài khoản.</p>
+</header>
+<form id="record" autocomplete="off" novalidate>
+<section class="panel">
+<div class="pair">
+<label>Bản đã chơi<input type="text" id="patch" placeholder="VD: 19.2" spellcheck="false" required></label>
+<label>Hạng cuối<select id="place" required><option value="">Chọn hạng</option></select></label>
+</div>
+<label class="check"><input type="checkbox" id="done" required>Tôi đã kết thúc trận này ở Set 19.</label>
+</section>
+<section class="panel">
+<div class="line"><h2>Tướng &amp; trang bị</h2><button id="example" type="button" class="compact">Điền ví dụ</button></div>
+<p class="help">Mỗi tướng một dòng. “Chưa rõ” khác với “Không đồ”.</p>
+<p id="status" hidden>Đang nhập trận mẫu. Chọn “Nhập lại” để tạo bản ghi riêng.</p>
+<div id="board"></div>
+<button id="add" type="button" class="compact">+ Thêm tướng</button>
+</section>
+<p role="alert" id="feedback" tabindex="-1" hidden></p>
+<div class="action"><button class="primary" type="submit">Đối chiếu sau trận</button><button type="button" id="reset">Nhập lại</button></div>
+</form>
+</div>
+<div id="report" hidden>
+<header>
+<div class="label scope"></div>
+<h1 id="title" tabindex="-1"></h1>
+<p>Số tướng chủ lực trùng tên, không phải tỷ lệ thắng. Dấu ✓ đánh dấu tên trùng.</p>
+</header>
+<div id="cards"></div>
+<div class="action"><button type="button" id="edit">Sửa đội hình</button><button class="primary" id="save" type="button">Xuất JSON</button></div>
+<div id="export" hidden><label>Bản ghi riêng tư<textarea id="json" rows="5" readonly spellcheck="false"></textarea></label>
+<p class="help">Sao chép và lưu thành tệp .json để dùng với meta-review. Không chia sẻ nếu có thông tin riêng.</p></div>
+</div>
+<footer>
+Đối chiếu thủ công. Không gửi dữ liệu đi, không tự lưu. Không hướng dẫn trong trận.
+<details><summary>Nguồn &amp; phiên bản</summary><div id="sources"></div></details>
+</footer>
+</main>
+<script>__SCRIPT__</script>
+</body>
+</html>
