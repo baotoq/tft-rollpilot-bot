@@ -1,6 +1,6 @@
 # RollPilot · offline review
 
-**0.2.0rc3, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
+**0.2.0rc4, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
 
 ## Try without game data
 
@@ -20,6 +20,15 @@ uv run --locked rollpilot simulate --seed 42 --style expand --html replay.html
 ```
 
 Open `replay.html` on disk. Eight fictional entrants finish an entire simulated match. Pick `forge`, `tempo` or `expand`; the same seed and style reproduce the run. No TFT models, clients, real matches or device controls are involved. [Arena rules and sources](docs/ARENA.md)
+
+## Play an Arena v2 replay
+
+```sh
+uv run --locked rollpilot simulate --rules v2 --seed 42 --style tempo --player arena-monitor.html
+uv run --locked rollpilot evaluate --output arena-v2-holdout
+```
+
+Open `arena-monitor.html` for play/pause and live-style playback of a finished fictional simulation. Arena v2 isolates random streams. The evaluation measures frozen Tempo on 100 preset synthetic seeds and never uses TFT. [Monitor, randomness and evaluation](docs/ARENA_V2.md)
 
 ## Benchmark the fictional styles
 

@@ -1,4 +1,4 @@
-# RollPilot 0.2.0rc3 · chạy thử offline
+# RollPilot 0.2.0rc4 · chạy thử offline
 
 **Chưa phải GA.** Bản này phân tích ảnh đã lưu sau trận, không đăng nhập, không can thiệp game, không tự bấm roll. Không cần đưa ảnh cá nhân lên mạng.
 
@@ -24,6 +24,15 @@ uv run --locked rollpilot simulate --seed 42 --style expand --html replay.html
 ```
 
 Mở **replay.html**. Tám đội hư cấu tự đấu, có mua mảnh, ghép đội, cân đối dự trữ và bị loại. Với seed 42 và `expand`, Pilot xếp **#1 sau 11 vòng**. Đổi `--style` sang `forge` (ưu tiên ghép) hoặc `tempo` (giữ nhịp); đổi seed để thử trận khác. Chọn tên file mới mỗi lần hoặc thêm `--json` để nhận dữ liệu. Đây là mô phỏng riêng, không phải bot chơi TFT thật. [Luật và nguồn tham khảo](docs/ARENA.md).
+
+## Trình phát Arena v2 và 100 trận giữ riêng
+
+```sh
+uv run --locked rollpilot simulate --rules v2 --seed 42 --style tempo --player arena-monitor.html
+uv run --locked rollpilot evaluate --output arena-v2-holdout
+```
+
+Mở **arena-monitor.html** để phát/tạm dừng, đổi tốc độ, bước vòng và xem HP, mảnh, quầy và bảng đấu. File chỉ phát lại một trận đã mô phỏng, không kết nối TFT. Mở **arena-v2-holdout/report.html** để xem số trận về nhất, Top 4, hạng trung bình và số lần bị loại trước hoặc vào cuối vòng 6. [Quy trình 100 seed giữ riêng](docs/ARENA_V2.md).
 
 ## So sánh ba hướng qua 600 trận mô phỏng
 

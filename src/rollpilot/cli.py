@@ -45,12 +45,18 @@ def _parser() -> _Parser:
     arena = commands.add_parser("simulate", help="Complete a fictional offline arena match.", allow_abbrev=False)
     arena.add_argument("--seed", type=int, default=42, help="Reproducible seed from 0 to 4294967295.")
     arena.add_argument("--style", choices=tuple(STYLES), default="forge", help="Synthetic Pilot strategy.")
-    arena.add_argument("--html", type=Path, help="Create a standalone local replay HTML file.")
+    arena.add_argument("--rules", choices=("v1", "v2"), default="v1", help="Arena rules version.")
+    output = arena.add_mutually_exclusive_group()
+    output.add_argument("--html", type=Path, help="Create a standalone local static replay.")
+    output.add_argument("--player", type=Path, help="Create an interactive local replay from this simulated match.")
+    evaluation = commands.add_parser("evaluate", help="Run the fixed 100-seed fictional Arena v2 holdout.",
+                                     allow_abbrev=False)
+    evaluation.add_argument("--output", type=Path, required=True, help="New local directory; no data inputs.")
     benchmark = commands.add_parser("benchmark", help="Compare fictional Arena styles on frozen paired seeds.",
                                     allow_abbrev=False)
     benchmark.add_argument("--split", choices=("all", "tuning", "heldout"), default="all")
     benchmark.add_argument("--output", type=Path, required=True, help="New local directory; no data inputs.")
-    for command in (inspect, recommend, review, demo, prepare, arena, benchmark):
+    for command in (inspect, recommend, review, demo, prepare, arena, benchmark, evaluation):
         command.add_argument("--json", action="store_true", help="Write structured JSON.")
     for command in (recommend, review):
         command.add_argument("--target", metavar="NAME", action="append", default=[],
@@ -116,6 +122,20 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         parsed = _parser().parse_args(args)
         json_output = parsed.json
+        if parsed.command == "evaluate":
+            from .arena_evaluation import export
+            try:
+                report = export(parsed.output, version("rollpilot"))
+            except OSError as error:
+                raise RollPilotError("export_error", "Use a new writable output directory whose parent exists.",
+                                     status=1) from error
+            if json_output:
+                print(json.dumps(report, ensure_ascii=False, sort_keys=True))
+            else:
+                wins = report["metrics"]["wins"]["count"]
+                print(f"Fictional Arena v2: {wins}/{report['matches']} wins with frozen Tempo")
+                print(f"Local report: {str(parsed.output / 'report.html')!r}")
+            return 0
         if parsed.command == "benchmark":
             from .benchmark import export_benchmark
             try:
@@ -130,16 +150,23 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"Local report: {str(parsed.output / 'report.html')!r}")
             return 0
         if parsed.command == "simulate":
-            from .arena import simulate
+            if parsed.rules == "v2":
+                from .arena_v2 import simulate
+            else:
+                from .arena import simulate
             try:
-                replay = simulate(seed=parsed.seed, style=parsed.style)
+                replay = simulate(seed=parsed.seed, style=parsed.style, audit=parsed.player is not None)
             except ValueError as error:
                 raise RollPilotError("invalid_arguments", str(error)) from error
-            if parsed.html is not None:
-                from .arena_report import render_arena
+            destination = parsed.html if parsed.player is None else parsed.player
+            if destination is not None:
                 from .files import write_new
+                if parsed.player is None:
+                    from .arena_report import render_arena as renderer
+                else:
+                    from .arena_player import render_player as renderer
                 try:
-                    write_new(parsed.html, render_arena(replay).encode("utf-8"))
+                    write_new(destination, renderer(replay).encode("utf-8"))
                 except OSError as error:
                     raise RollPilotError("export_error", "Use a new HTML file in an existing writable directory.") from error
             if json_output:
@@ -147,8 +174,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             else:
                 place = next(p["place"] for p in replay["standings"] if p["name"] == "Pilot")
                 print(f"Fictional arena: {len(replay['rounds'])} rounds · Pilot #{place}/8 · winner {replay['winner']}")
-                if parsed.html is not None:
-                    print(f"Local replay: {str(parsed.html)!r}")
+                if destination is not None:
+                    print(f"Local replay: {str(destination)!r}")
             return 0
         with _quiet_native_stderr():
             from .vision import inspect_image, load_profile

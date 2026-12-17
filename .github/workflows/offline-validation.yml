@@ -44,3 +44,7 @@ jobs:
           rc/bin/python -c 'import json; d=json.load(open("audit/summary.json")); assert d["synthetic"] and d["matches"] == 240'
           test -s audit/decisions.jsonl
           test -s audit/report.html
+          rc/bin/rollpilot simulate --rules v2 --seed 42 --style tempo --player monitor.html
+          rc/bin/rollpilot evaluate --output v2-holdout
+          test -s monitor.html
+          rc/bin/python -c 'import json; d=json.load(open("v2-holdout/evaluation.json")); assert d["matches"] == 100'
