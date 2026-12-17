@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "rollpilot"
-version = "0.2.0rc1"
-description = "Review a saved TFT Mobile shop screenshot after the match, entirely offline."
+version = "0.2.0rc2"
+description = "Offline post-match screenshot review and a standalone fictional arena."
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "numpy>=2,<3",

@@ -37,3 +37,6 @@ jobs:
           rc/bin/rollpilot demo trial --json
           rc/bin/rollpilot inspect trial/shop.png --profile trial/profile.json --json
           test -s trial/review.html
+          rc/bin/rollpilot simulate --seed 42 --style expand --html replay.html --json > replay.json
+          rc/bin/python -c 'import json; d=json.load(open("replay.json")); assert d["synthetic"] and len(d["rounds"]) == 11'
+          test -s replay.html

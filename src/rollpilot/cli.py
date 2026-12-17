@@ -41,7 +41,12 @@ def _parser() -> _Parser:
     for command in (inspect, recommend, review):
         command.add_argument("image", metavar="IMAGE", help="Original saved screenshot.")
         command.add_argument("--profile", type=Path, help="Local recognition profile JSON.")
-    for command in (inspect, recommend, review, demo, prepare):
+    from .arena import STYLES
+    arena = commands.add_parser("simulate", help="Complete a fictional offline arena match.", allow_abbrev=False)
+    arena.add_argument("--seed", type=int, default=42, help="Reproducible seed from 0 to 4294967295.")
+    arena.add_argument("--style", choices=tuple(STYLES), default="forge", help="Synthetic Pilot strategy.")
+    arena.add_argument("--html", type=Path, help="Create a standalone local replay HTML file.")
+    for command in (inspect, recommend, review, demo, prepare, arena):
         command.add_argument("--json", action="store_true", help="Write structured JSON.")
     for command in (recommend, review):
         command.add_argument("--target", metavar="NAME", action="append", default=[],
@@ -107,6 +112,27 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         parsed = _parser().parse_args(args)
         json_output = parsed.json
+        if parsed.command == "simulate":
+            from .arena import simulate
+            try:
+                replay = simulate(seed=parsed.seed, style=parsed.style)
+            except ValueError as error:
+                raise RollPilotError("invalid_arguments", str(error)) from error
+            if parsed.html is not None:
+                from .arena_report import render_arena
+                from .files import write_new
+                try:
+                    write_new(parsed.html, render_arena(replay).encode("utf-8"))
+                except OSError as error:
+                    raise RollPilotError("export_error", "Use a new HTML file in an existing writable directory.") from error
+            if json_output:
+                print(json.dumps(replay, ensure_ascii=False))
+            else:
+                place = next(p["place"] for p in replay["standings"] if p["name"] == "Pilot")
+                print(f"Fictional arena: {len(replay['rounds'])} rounds · Pilot #{place}/8 · winner {replay['winner']}")
+                if parsed.html is not None:
+                    print(f"Local replay: {str(parsed.html)!r}")
+            return 0
         with _quiet_native_stderr():
             from .vision import inspect_image, load_profile
 
