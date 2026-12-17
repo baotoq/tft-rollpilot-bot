@@ -125,7 +125,7 @@ wheels = [
 
 [[package]]
 name = "rollpilot"
-version = "0.2.0rc5"
+version = "0.2.0rc6"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },

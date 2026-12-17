@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "id": "set19-19.2-en_US-20261217.1",
+  "set": 19,
+  "patch": "19.2",
+  "locale": "en_US",
+  "snapshot_at": "2026-12-17T10:39:00Z",
+  "sources": {
+    "riot": {
+      "kind": "official_patch",
+      "url": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-2/",
+      "published": "2026-12-15",
+      "checked_at": "2026-12-17T10:39:00Z",
+      "patch": "19.2"
+    },
+    "mobalytics": {
+      "kind": "community_guide",
+      "url": "https://mobalytics.gg/tft/guides/best-tft-comps",
+      "updated": "2026-12-17",
+      "checked_at": "2026-12-17T10:39:00Z",
+      "patch": "19.2"
+    },
+    "ninja": {
+      "kind": "community_card",
+      "url": "https://tft.ninja/comps",
+      "updated": null,
+      "checked_at": "2026-12-17T10:39:00Z",
+      "patch": "19.2"
+    }
+  },
+  "profiles": [
+    {
+      "key": "seraguards",
+      "guide": {
+        "source": "mobalytics",
+        "section": "SeraGuards",
+        "carries": [
+          "Seraphine",
+          "Nasus",
+          "Jax"
+        ],
+        "economy": "slow_roll",
+        "level": 6
+      },
+      "card": {
+        "source": "ninja",
+        "section": "Jax Reroll",
+        "holder": "Jax",
+        "item": "Titan's Resolve"
+      }
+    },
+    {
+      "key": "deadly-duet",
+      "guide": {
+        "source": "mobalytics",
+        "section": "Deadly Duet",
+        "carries": [
+          "Qiyana",
+          "Evelynn",
+          "Gragas"
+        ],
+        "economy": "slow_roll",
+        "level": 6
+      },
+      "card": {
+        "source": "ninja",
+        "section": "Qiyana Reroll",
+        "holder": "Qiyana",
+        "item": "Hand of Justice"
+      }
+    },
+    {
+      "key": "pop-and-volley",
+      "guide": {
+        "source": "mobalytics",
+        "section": "Pop and Volley",
+        "carries": [
+          "Ashe",
+          "Lulu",
+          "Annie"
+        ],
+        "economy": "slow_roll",
+        "level": 6
+      },
+      "card": {
+        "source": "ninja",
+        "section": "Ashe Reroll",
+        "holder": "Ashe",
+        "item": "Infinity Edge"
+      }
+    }
+  ]
+}

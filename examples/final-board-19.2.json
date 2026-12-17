@@ -1,0 +1,34 @@
+{
+  "example": true,
+  "status": "completed",
+  "set": 19,
+  "patch": "19.2",
+  "locale": "en_US",
+  "placement": 3,
+  "board": [
+    {
+      "unit": "Jax",
+      "items": [
+        "Titan's Resolve"
+      ]
+    },
+    {
+      "unit": "Seraphine"
+    },
+    {
+      "unit": "Nasus"
+    },
+    {
+      "unit": "Vi"
+    },
+    {
+      "unit": "Leona"
+    },
+    {
+      "unit": "Kennen"
+    },
+    {
+      "unit": "K'Sante"
+    }
+  ]
+}

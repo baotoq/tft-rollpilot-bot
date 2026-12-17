@@ -33,6 +33,10 @@ def _parser() -> _Parser:
     review.add_argument("--output", type=Path, required=True, help="New local HTML file.")
     review.add_argument("--set", required=True, help="Declared set; must match the profile exactly.")
     review.add_argument("--release", required=True, help="Declared release; must match the profile exactly.")
+    meta = commands.add_parser("meta-review", help="Compare a completed final-board record, offline.",
+                               allow_abbrev=False)
+    meta.add_argument("match", type=Path, help="Completed match JSON with exact set, patch and locale.")
+    meta.add_argument("--html", type=Path, help="Save a new private HTML comparison.")
     demo = commands.add_parser("demo", help="Try a synthetic offline review.", allow_abbrev=False)
     demo.add_argument("directory", type=Path, help="New local directory for the sample.")
     prepare = commands.add_parser("calibrate", help="Compile manually labeled local references.", allow_abbrev=False)
@@ -59,7 +63,7 @@ def _parser() -> _Parser:
                                     allow_abbrev=False)
     benchmark.add_argument("--split", choices=("all", "tuning", "heldout"), default="all")
     benchmark.add_argument("--output", type=Path, required=True, help="New local directory; no data inputs.")
-    for command in (inspect, recommend, review, demo, prepare, arena, benchmark, evaluation, experiment):
+    for command in (inspect, recommend, review, demo, prepare, arena, benchmark, evaluation, experiment, meta):
         command.add_argument("--json", action="store_true", help="Write structured JSON.")
     for command in (recommend, review):
         command.add_argument("--target", metavar="NAME", action="append", default=[],
@@ -125,6 +129,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         parsed = _parser().parse_args(args)
         json_output = parsed.json
+        if parsed.command == "meta-review":
+            from . import meta_review
+            report = meta_review.review(parsed.match, parsed.html)
+            print(json.dumps(report, ensure_ascii=False, sort_keys=True) if json_output else
+                  meta_review.describe(report))
+            return 0
         if parsed.command == "tempo-ab":
             from .tempo_ab import export
             try:

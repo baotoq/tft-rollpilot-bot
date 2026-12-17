@@ -1,6 +1,15 @@
 # RollPilot · offline review
 
-**0.2.0rc5, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
+**0.2.0rc6, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
+
+## Review a completed board against the December 17, 2026 snapshot
+
+```sh
+uv sync --locked --python 3.12
+uv run --locked rollpilot meta-review examples/final-board-19.2.json --html my-review.html --json
+```
+
+Open `my-review.html` locally. The included **example is fictional**. For a personal review, use your own manually entered final-board record, removing `"example": true`. The offline reference is limited to **Set 19, patch 19.2, en_US**: three community carry groups, guide labels and separate item examples, not a tier list. No automatic refresh, real-time guidance, win predictions or changes to Arena. [Inputs, provenance and limitations](docs/META_REVIEW.md)
 
 ## Compare Tempo on 100 new paired seeds
 

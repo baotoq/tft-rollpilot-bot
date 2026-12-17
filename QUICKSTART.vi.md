@@ -1,6 +1,19 @@
-# RollPilot 0.2.0rc5 · chạy thử offline
+# RollPilot 0.2.0rc6 · chạy thử offline
 
 **Chưa phải GA.** Bản này phân tích ảnh đã lưu sau trận, không đăng nhập, không can thiệp game, không tự bấm roll. Không cần đưa ảnh cá nhân lên mạng.
+
+## Đối chiếu sau trận · TFT 19.2
+
+Mở **meta-review/sample.html** trong gói RC6 để xem ví dụ giả lập, không phải dữ liệu của bạn.
+
+Tạo bản sao của `examples/final-board-19.2.json`. Xóa dòng `"example": true,`, điền hạng cuối và tên tiếng Anh của các tướng trên bàn khi trận đã kết thúc. Không điền tên tài khoản. Bỏ trường `items` nếu không nhớ đồ; `[]` nghĩa là đã xác nhận không có đồ.
+
+```sh
+uv sync --locked --python 3.12
+uv run --locked rollpilot meta-review tran-da-xong.json --html doi-chieu.html --json
+```
+
+Mở **doi-chieu.html**. Số 3/3 chỉ nghĩa là trùng ba tên chủ lực, không phải xác suất thắng. Bản này chỉ có **Set 19 · 19.2 · en_US**; khác patch sẽ dừng, không tự lấy bản gần nhất. [Nguồn](docs/META_REVIEW.md)
 
 ## So sánh Tempo gốc với bản hạ dự trữ
 
