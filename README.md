@@ -1,6 +1,12 @@
 # RollPilot · offline review
 
-**0.2.0rc7, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
+**0.2.0rc8, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
+
+## Play the fictional Arena one round at a time
+
+Run `python3 play.py` with Python 3.12 from the source root (Windows: `py -3.12 play.py`). No package installation needed. Open the printed **private loopback URL on the same computer**, then choose **Tự chơi** (auto) or **Tập từng vòng** (practice). Press Ctrl+C in the terminal to quit. Installed CLI: `rollpilot arena-live`.
+
+The local page asks Arena v2 to compute the next round only when requested. It does not replay a finished match or connect to TFT. [Controls, timing and tests](docs/ARENA_LIVE.md)
 
 ## Fill in a completed board offline (no JSON editing)
 

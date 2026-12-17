@@ -1,7 +1,7 @@
 """Versioned synthetic Arena engine with event-keyed deterministic RNG streams."""
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -61,6 +61,24 @@ def simulate(*, seed: int, style: str, audit: bool = False) -> dict:
 
 
 def _run(*, seed: int, style: str, audit: bool, prepare_pilot: Callable[..., dict]) -> dict:
+    """Drain the same generator used by the local UI; keep legacy outputs intact."""
+    rounds = []
+    for row, final in _steps(seed=seed, style=style, audit=audit, prepare_pilot=prepare_pilot):
+        rounds.append(row)
+    return {
+        "rules": RULES, "entropy": ENTROPY, "synthetic": True, "seed": seed, "style": style,
+        "focus": "Pilot", "result": final["result"], "winner": final["winner"],
+        "rounds": rounds, "standings": final["standings"],
+    }
+
+
+def steps(*, seed: int, style: str) -> Iterator[tuple[dict, dict | None]]:
+    """Advance exactly one audited round per pull. Only the last pull has standings."""
+    return _steps(seed=seed, style=style, audit=True, prepare_pilot=arena._prepare)
+
+
+def _steps(*, seed: int, style: str, audit: bool,
+           prepare_pilot: Callable[..., dict]) -> Iterator[tuple[dict, dict | None]]:
     """Only the Pilot's preparation can vary in a controlled experiment."""
     if type(seed) is not int or not 0 <= seed <= arena.MAX_SEED:
         raise ValueError(f"Seed must be an integer from 0 to {arena.MAX_SEED}.")
@@ -72,7 +90,6 @@ def _run(*, seed: int, style: str, audit: bool, prepare_pilot: Callable[..., dic
     order = {e.name: i for i, e in enumerate(_ordered(entrants, entropy, "placement-order", 0))}
     elimination: dict[str, int] = {}
     strength: dict[str, int] = {}
-    rounds: list[dict] = []
     for number in range(1, arena.MAX_ROUNDS + 1):
         living = [e for e in entrants if e.vitality > 0]
         prepared = []
@@ -89,10 +106,14 @@ def _run(*, seed: int, style: str, audit: bool, prepare_pilot: Callable[..., dic
             if not e.vitality:
                 elimination[e.name] = number
         vitality = {e.name: e.vitality for e in entrants}
-        rounds.append({"round": number, "entrants": prepared, "combats": combats, "bye": bye,
-                       "vitality": vitality, "remaining": sum(value > 0 for value in vitality.values())})
-        if rounds[-1]["remaining"] == 1:
+        remaining = sum(value > 0 for value in vitality.values())
+        # All details are fresh scalar/list snapshots. A consumer cannot mutate
+        # entrant, pairing, or placement state by changing a previously yielded row.
+        row = {"round": number, "entrants": prepared, "combats": combats, "bye": bye,
+               "vitality": vitality, "remaining": remaining}
+        if remaining == 1 or number == arena.MAX_ROUNDS:
             break
+        yield row, None
 
     def placement(e: arena.Entrant) -> tuple[int, int, int, int, int]:
         return (int(bool(e.vitality)), e.vitality or elimination[e.name],
@@ -104,8 +125,5 @@ def _run(*, seed: int, style: str, audit: bool, prepare_pilot: Callable[..., dic
          "eliminated_in": elimination.get(e.name)}
         for place, e in enumerate(sorted(entrants, key=placement, reverse=True), 1)
     ]
-    return {
-        "rules": RULES, "entropy": ENTROPY, "synthetic": True, "seed": seed, "style": style,
-        "focus": focus.name, "result": "last-standing" if rounds[-1]["remaining"] == 1 else "round-limit",
-        "winner": standings[0]["name"], "rounds": rounds, "standings": standings,
-    }
+    yield row, {"result": "last-standing" if remaining == 1 else "round-limit",
+                "winner": standings[0]["name"], "standings": standings}

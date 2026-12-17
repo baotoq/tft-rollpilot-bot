@@ -1,6 +1,14 @@
-# RollPilot 0.2.0rc7 · chạy thử offline
+# RollPilot 0.2.0rc8 · chạy thử offline
 
 **Chưa phải GA.** Bản này phân tích ảnh đã lưu sau trận, không đăng nhập, không can thiệp game, không tự bấm roll. Không cần đưa ảnh cá nhân lên mạng.
+
+## Arena mô phỏng · tự chơi hoặc tập từng vòng
+
+1. Giải nén, mở Terminal tại thư mục chứa `play.py`. Với Python 3.12, chạy `python3 play.py` (Windows: `py -3.12 play.py`). Không cần cài thư viện. Nếu đã cài RollPilot RC8, dùng `rollpilot arena-live`.
+2. Mở đường dẫn hiện trong Terminal trên **chính máy đó**. Chọn **Tập từng vòng**, tự đoán chi hay giữ mảnh rồi bấm **Vòng kế** để xem Pilot làm gì và vì sao.
+3. Chọn **Tự chơi** hoặc **Tiếp tục** để xem trận chạy tự động. Có thể tạm dừng, đổi tốc độ hoặc chơi lại cùng seed. Bấm Ctrl+C trong Terminal để tắt hẳn.
+
+Mỗi vòng chỉ được tính khi đến lượt. Đây là đấu trường hư cấu, không kết nối TFT. Mỗi lần chạy dùng một đường dẫn riêng trên `127.0.0.1`; chỉ mở một tab. [Chi tiết](docs/ARENA_LIVE.md)
 
 ## Nhập đội hình bằng form, không cần sửa JSON
 

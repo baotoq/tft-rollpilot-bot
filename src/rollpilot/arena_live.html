@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RollPilot · Arena v2</title>
+<style>
+:root{color-scheme:dark;--base:#09151e;--panel:#132738;--line:#294355;--ink:#f3f7ff;--muted:#aec5d2;
+--mint:#89f2cb;--hot:#ffcb83;font:15px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--base);color:var(--ink)}
+main{max-width:970px;margin:auto;padding:20px}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,34px);line-height:1.23;letter-spacing:-.03em}
+h2{font-size:17px;letter-spacing:-.01em}p,small,footer{color:var(--muted)}
+.line,.brand,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{margin:0 2px 16px;font-size:19px;font-weight:780}
+.tag{font-size:12px;font-weight:720;color:var(--mint);letter-spacing:.08em;text-transform:uppercase}
+.brand .tag{font-size:11px}.brand b:before{content:"";display:inline-block;width:9px;height:9px;
+background:var(--mint);border-radius:50%;margin-right:7px}
+#state{font-size:13px;color:var(--mint);font-weight:720;background:#103c38;border-radius:30px;padding:4px 11px}
+#state[data-mode="paused"],#state[data-mode="stopped"]{color:var(--hot);background:#473624}
+section{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;min-width:0}
+header{background:linear-gradient(115deg,#1b334e,#163d42);padding:20px;border:1px solid #305067;border-radius:18px}
+header p{margin-top:6px}header .line{margin-bottom:4px}
+#track{display:flex;gap:4px;margin-top:14px}#track i{flex:1;background:#41616c;height:6px;border-radius:6px}
+#track .win{background:var(--mint)}#track .loss{background:var(--hot)}#track .bye{background:#c7deff}
+#track .out{background:#718293}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px;gap:6px}
+.metric{padding:10px;border-radius:12px;background:#0b1e2a99}
+.metric small{display:block;font-size:13px}
+.metric b{font:700 clamp(20px,4vw,28px)/1.25 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.metric:first-child b{color:var(--mint)}
+#setup,.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#setup{margin:14px 0 9px}.controls{margin-bottom:12px}
+label{color:var(--muted);display:grid;gap:4px;font-size:13px;min-width:0}
+input,button,select{border:1px solid #3e596c;background:#162c3d;color:var(--ink);border-radius:11px;
+padding:10px 12px;min-height:46px;min-width:0;max-width:100%;font:inherit;font-size:16px}
+button{font-weight:660;font-size:15px;cursor:pointer}button:disabled{opacity:.48;cursor:default}
+button:hover:enabled{border-color:var(--mint)}
+.primary{background:var(--mint);color:#092620;border-color:transparent}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#error{color:var(--hot);margin-bottom:12px}
+#hint{color:var(--hot);margin:0 0 14px;line-height:1.45}
+.grid{display:grid;gap:12px;grid-template-columns:1.2fr 1fr;align-items:start}
+#why{margin:6px 0 9px}.crew{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.crew span{padding:4px 8px;border-radius:8px;background:#204358;font-size:13px}.crew .fused{color:var(--mint)}
+#decision{font-size:20px;margin:8px 0 3px;font-weight:730}#outcome{font-weight:700}
+.win{color:var(--mint)}.loss{color:var(--hot)}
+#history{list-style:none;padding:0;margin:2px 0 0}#history li{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+#history small{display:block;margin-top:3px;font-size:13px}
+#history strong{font-size:14px}#ranking{display:grid;margin-top:10px;gap:10px}
+.rival{display:grid;align-items:center;grid-template-columns:96px 1fr 52px;gap:6px;font-size:14px}
+.rival b{font-variant-numeric:tabular-nums;text-align:right}
+meter{width:100%;height:16px;accent-color:#80bbd6}meter::-webkit-meter-bar{background:#254050;border:none}
+meter::-webkit-meter-optimum-value{background:#7fb9d8}
+.me{font-weight:720;color:var(--mint)}.me meter::-webkit-meter-optimum-value{background:var(--mint)}
+#rnote{margin-top:14px;font-size:13px}footer{font-size:13px;margin:16px 3px}
+@media(max-width:650px){main{padding:12px 9px}.grid{grid-template-columns:1fr}
+header,section{padding:14px}.brand{margin-bottom:12px}.metric{padding:8px 5px}
+.metric small{font-size:11px}.metric b{font-size:20px}
+input,select,button{padding:9px 6px}button{font-size:14px}.controls,#setup{gap:6px}
+#setup{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) minmax(0,1fr)}}
+</style>
+</head>
+<body><main>
+<div class="brand"><b>RollPilot</b><span class="tag">Arena v2 · Mô phỏng</span></div>
+<noscript>Bật JavaScript để chạy trận mô phỏng cục bộ.</noscript>
+<header>
+<div class="line"><div class="tag" id="caption">Pilot · 7 đối thủ</div><span id="state" role="status">Sẵn sàng</span></div>
+<h1 id="title">Tự chơi hoặc tập từng vòng</h1>
+<p id="summary">Mỗi vòng chỉ được tính khi đến lượt. Không phải bản phát lại.</p>
+<div id="track" aria-hidden="true"></div>
+<div class="metrics">
+<div class="metric"><small>HP</small><b id="hp">–</b></div>
+<div class="metric"><small>Mảnh</small><b id="shards">–</b></div>
+<div class="metric"><small>Sức mạnh</small><b id="power">–</b></div>
+<div class="metric"><small>Thắng / thua</small><b id="record">–</b></div>
+</div>
+</header>
+<div id="setup">
+<label>Seed<input type="text" inputmode="numeric" id="seed" value="42" maxlength="10" autocomplete="off"></label>
+<label>Chiến thuật<select id="style"><option value="tempo">Tempo</option><option value="forge">Forge</option><option value="expand">Expand</option></select></label>
+<label>Nhịp tự chơi<select id="pace"><option value="2500">2,5 giây</option><option value="5000">5 giây</option><option value="1000">1 giây</option><option value="350">0,35 giây</option></select></label>
+</div>
+<div class="controls"><button id="auto" class="primary">Tự chơi</button><button id="step">Tập từng vòng</button><button id="stop" disabled>Dừng</button></div>
+<p id="error" role="alert" hidden></p>
+<p id="hint">Muốn tự luyện? Chọn “Tập từng vòng”, tự đoán chi hay giữ trước khi mở vòng kế.</p>
+<div class="grid">
+<section><div class="line"><h2 id="dtitle">Quyết định của Pilot</h2><span id="outcome"></span></div>
+<div id="decision">Chưa có vòng nào</div>
+<p id="why">Xem Pilot tuyển thành viên, mở ô, đổi quầy hay tích lũy.</p>
+<div class="crew" id="crew"></div>
+<p id="funds"></p>
+<ol id="history"></ol>
+</section>
+<section><h2 id="rtitle">8 đấu thủ</h2><div id="ranking"></div>
+<p id="rnote">Xếp theo HP khi đang chơi. Kết quả cuối cùng do Arena tính.</p></section>
+</div>
+<footer>Mô phỏng hư cấu chạy trên máy này, không kết nối TFT. Đóng tab để ngừng tính vòng mới. Nhấn Ctrl+C ở terminal để tắt máy chủ.</footer>
+</main>
+<script>__SCRIPT__</script>
+</body></html>

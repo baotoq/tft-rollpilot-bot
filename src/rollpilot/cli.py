@@ -49,6 +49,9 @@ def _parser() -> _Parser:
         command.add_argument("image", metavar="IMAGE", help="Original saved screenshot.")
         command.add_argument("--profile", type=Path, help="Local recognition profile JSON.")
     from .arena import STYLES
+    live = commands.add_parser("arena-live", help="Run a local, incremental fictional Arena v2 match.",
+                               allow_abbrev=False)
+    live.add_argument("--json", action="store_true", help="Print launch URL as JSON.")
     arena = commands.add_parser("simulate", help="Complete a fictional offline arena match.", allow_abbrev=False)
     arena.add_argument("--seed", type=int, default=42, help="Reproducible seed from 0 to 4294967295.")
     arena.add_argument("--style", choices=tuple(STYLES), default="forge", help="Synthetic Pilot strategy.")
@@ -132,6 +135,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         parsed = _parser().parse_args(args)
         json_output = parsed.json
+        if parsed.command == "arena-live":
+            from .arena_live import serve
+            try:
+                return serve(json_output)
+            except OSError as error:
+                raise RollPilotError("arena_error", "Cannot open the local Arena server.", status=1) from error
         if parsed.command == "meta-form":
             from .meta_form import export
             info = export(parsed.html)
