@@ -46,7 +46,11 @@ def _parser() -> _Parser:
     arena.add_argument("--seed", type=int, default=42, help="Reproducible seed from 0 to 4294967295.")
     arena.add_argument("--style", choices=tuple(STYLES), default="forge", help="Synthetic Pilot strategy.")
     arena.add_argument("--html", type=Path, help="Create a standalone local replay HTML file.")
-    for command in (inspect, recommend, review, demo, prepare, arena):
+    benchmark = commands.add_parser("benchmark", help="Compare fictional Arena styles on frozen paired seeds.",
+                                    allow_abbrev=False)
+    benchmark.add_argument("--split", choices=("all", "tuning", "heldout"), default="all")
+    benchmark.add_argument("--output", type=Path, required=True, help="New local directory; no data inputs.")
+    for command in (inspect, recommend, review, demo, prepare, arena, benchmark):
         command.add_argument("--json", action="store_true", help="Write structured JSON.")
     for command in (recommend, review):
         command.add_argument("--target", metavar="NAME", action="append", default=[],
@@ -112,6 +116,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         parsed = _parser().parse_args(args)
         json_output = parsed.json
+        if parsed.command == "benchmark":
+            from .benchmark import export_benchmark
+            try:
+                report = export_benchmark(parsed.output, selection=parsed.split, rollpilot_version=version("rollpilot"))
+            except OSError as error:
+                raise RollPilotError("export_error", "Use a new writable output directory whose parent exists.",
+                                     status=1) from error
+            if json_output:
+                print(json.dumps(report, ensure_ascii=False, sort_keys=True))
+            else:
+                print(f"Fictional Arena: {report['matches']} matches · {report['trace_rows']} round records")
+                print(f"Local report: {str(parsed.output / 'report.html')!r}")
+            return 0
         if parsed.command == "simulate":
             from .arena import simulate
             try:

@@ -1,6 +1,6 @@
 # RollPilot · offline review
 
-**0.2.0rc2, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
+**0.2.0rc3, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
 
 ## Try without game data
 
@@ -20,6 +20,14 @@ uv run --locked rollpilot simulate --seed 42 --style expand --html replay.html
 ```
 
 Open `replay.html` on disk. Eight fictional entrants finish an entire simulated match. Pick `forge`, `tempo` or `expand`; the same seed and style reproduce the run. No TFT models, clients, real matches or device controls are involved. [Arena rules and sources](docs/ARENA.md)
+
+## Benchmark the fictional styles
+
+```sh
+uv run --locked rollpilot benchmark --output arena-benchmark
+```
+
+Open `arena-benchmark/report.html`. This compares 600 fictional matches across 200 paired seeds. CSV and per-round decision JSONL are saved locally. [Protocol, uncertainty and next experiment](docs/BENCHMARK.md)
 
 ## Review one saved frame
 

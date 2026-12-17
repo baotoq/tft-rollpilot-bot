@@ -1,4 +1,4 @@
-# RollPilot 0.2.0rc2 · chạy thử offline
+# RollPilot 0.2.0rc3 · chạy thử offline
 
 **Chưa phải GA.** Bản này phân tích ảnh đã lưu sau trận, không đăng nhập, không can thiệp game, không tự bấm roll. Không cần đưa ảnh cá nhân lên mạng.
 
@@ -24,6 +24,14 @@ uv run --locked rollpilot simulate --seed 42 --style expand --html replay.html
 ```
 
 Mở **replay.html**. Tám đội hư cấu tự đấu, có mua mảnh, ghép đội, cân đối dự trữ và bị loại. Với seed 42 và `expand`, Pilot xếp **#1 sau 11 vòng**. Đổi `--style` sang `forge` (ưu tiên ghép) hoặc `tempo` (giữ nhịp); đổi seed để thử trận khác. Chọn tên file mới mỗi lần hoặc thêm `--json` để nhận dữ liệu. Đây là mô phỏng riêng, không phải bot chơi TFT thật. [Luật và nguồn tham khảo](docs/ARENA.md).
+
+## So sánh ba hướng qua 600 trận mô phỏng
+
+```sh
+uv run --locked rollpilot benchmark --output arena-benchmark
+```
+
+Mở **arena-benchmark/report.html**. Có 120 seed phát triển và 80 seed giữ riêng. `matches.csv` lưu kết quả từng trận; `decisions.jsonl` lưu lý do, đội hình và chi tiêu theo vòng. Dùng thư mục mới khi chạy lại. [Quy trình và phép thử tiếp theo](docs/BENCHMARK.md). Không phải dữ liệu hoặc tỷ lệ thắng TFT.
 
 ## Thử với ảnh công khai cũ
 

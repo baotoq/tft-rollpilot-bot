@@ -91,9 +91,13 @@ def _stall(rng: Random, capacity: int) -> list[int]:
     return [rng.choice(tiers) + 4 * rng.randrange(3) for _ in range(3)]
 
 
-def _prepare(entrant: Entrant, rng: Random, number: int) -> dict:
+def _prepare(entrant: Entrant, rng: Random, number: int, *, audit: bool = False) -> dict:
     style = STYLES[entrant.style]
     opening = entrant.shards
+    if audit:
+        before_crew = [{"name": ROSTER[i].name, "copies": entrant.crew[i]} for i in sorted(entrant.crew)]
+        draws: list[dict] = []
+        opening_capacity = entrant.capacity
     reserve_bonus = min(3, opening // 12)
     recovery_bonus = int(entrant.losses >= 2)
     supply = 6 + reserve_bonus + recovery_bonus
@@ -119,6 +123,10 @@ def _prepare(entrant: Entrant, rng: Random, number: int) -> dict:
 
     while True:
         offers = _stall(rng, entrant.capacity)
+        if audit:
+            draw = {"offers": [{"name": ROSTER[i].name, "cost": ROSTER[i].price} for i in offers],
+                    "recruited": []}
+            draws.append(draw)
         while offers:
             board, before = _board(entrant.crew, entrant.capacity)
             candidates: list[tuple[int, int, int, int]] = []
@@ -142,7 +150,8 @@ def _prepare(entrant: Entrant, rng: Random, number: int) -> dict:
                     candidates.append((value, gain, -unit.price, -position))
             if not candidates:
                 break
-            position = -max(candidates)[3]
+            value, gain, _, neg_position = max(candidates)
+            position = -neg_position
             index = offers.pop(position)
             copies = entrant.crew.get(index, 0)
             entrant.crew[index] = copies + 1
@@ -150,13 +159,23 @@ def _prepare(entrant: Entrant, rng: Random, number: int) -> dict:
             spent["recruit"] += ROSTER[index].price
             recruits += 1
             fusions += int(copies == 1)
+            if audit:
+                draw["recruited"].append({"name": ROSTER[index].name, "cost": ROSTER[index].price,
+                                          "fused": copies == 1, "power_gain": gain,
+                                          "merit": value, "shards_after": entrant.shards})
 
         board, power = _board(entrant.crew, entrant.capacity)
         gap = max(0, entrant.capacity * (5 + number // 2) - power)
         chasing_fusion = entrant.style == "forge" and any(entrant.crew[i] == 1 for i in board)
         refresh_limit = style.refreshes + int(under_pressure)
-        if (refreshes >= refresh_limit or entrant.shards - 2 < reserve + 2
-                or not (under_pressure or len(board) < entrant.capacity or gap >= 3 or chasing_fusion)):
+        stop = ("refresh_limit" if refreshes >= refresh_limit else
+                "reserve_floor" if entrant.shards - 2 < reserve + 2 else
+                "crew_ready" if not (under_pressure or len(board) < entrant.capacity or gap >= 3 or chasing_fusion)
+                else None)
+        if audit:
+            draw["after"] = {"capacity": entrant.capacity, "power": power, "shards": entrant.shards}
+            draw["end"] = stop or "refresh"
+        if stop:
             break
         entrant.shards -= 2
         spent["refresh"] += 2
@@ -166,7 +185,7 @@ def _prepare(entrant: Entrant, rng: Random, number: int) -> dict:
               "Build capacity" if spent["expand"] else
               "Find fusions" if chasing_fusion and refreshes else
               "Maintain strength" if recruits else "Bank reserve")
-    return {
+    result = {
         "name": entrant.name, "style": entrant.style, "stance": stance,
         "vitality_before": entrant.vitality, "loss_streak_before": entrant.losses,
         "capacity": entrant.capacity, "power": power,
@@ -177,6 +196,10 @@ def _prepare(entrant: Entrant, rng: Random, number: int) -> dict:
         "economy": {"open": opening, "supply": supply, "reserve_bonus": reserve_bonus,
                     "recovery_bonus": recovery_bonus, **spent, "close": entrant.shards},
     }
+    if audit:
+        result["decision"] = {"crew_before": before_crew, "capacity_before": opening_capacity,
+                              "reserve_target": reserve, "under_pressure": under_pressure, "draws": draws}
+    return result
 
 
 def _duel(left: Entrant, right: Entrant, strength: dict[str, int], number: int, rng: Random) -> dict:
@@ -200,7 +223,7 @@ def _duel(left: Entrant, right: Entrant, strength: dict[str, int], number: int, 
     }
 
 
-def simulate(*, seed: int, style: str) -> dict:
+def simulate(*, seed: int, style: str, audit: bool = False) -> dict:
     """Run the entire match and return an audit trail with no times or external state."""
     if type(seed) is not int or not 0 <= seed <= MAX_SEED:
         raise ValueError(f"Seed must be an integer from 0 to {MAX_SEED}.")
@@ -216,7 +239,7 @@ def simulate(*, seed: int, style: str) -> dict:
     rounds: list[dict] = []
     for number in range(1, MAX_ROUNDS + 1):
         living = [e for e in entrants if e.vitality > 0]
-        prepared = [_prepare(e, rng, number) for e in living]
+        prepared = [_prepare(e, rng, number, audit=audit and e is focus) for e in living]
         strength.update({detail["name"]: detail["power"] for detail in prepared})
         rng.shuffle(living)
         combats = [_duel(living[i], living[i + 1], strength, number, rng)
