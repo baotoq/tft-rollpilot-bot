@@ -55,6 +55,9 @@ assert not {'cv2', 'PIL', 'urllib.request'} & sys.modules.keys()
     assert summary == json.loads((dest / "evaluation.json").read_bytes())
     assert summary["protocol"]["seeds"] == {"first": 930000, "last": 930099, "count": 100}
     assert summary["protocol"]["style"] == "tempo"
+    # Complete RC4 CLI output, independent of package/source provenance.
+    assert sha256((dest / "matches.csv").read_bytes()).hexdigest() == "289ae1d1ff9b8162c3fc4fe41cb8fc56241645138e802a5e42231d6ec854adee"
+    assert sha256((dest / "decisions.jsonl").read_bytes()).hexdigest() == "c3691b7ce165b625ad7ec6d18a9e46537bdacae7c6f163a6e1c0c16f08764094"
     seen = set()
     for line in (dest / "SHA256SUMS.txt").read_text().splitlines():
         expected, name = line.split("  ", 1)

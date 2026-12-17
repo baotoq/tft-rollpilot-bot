@@ -20,6 +20,9 @@ def test_full_benchmark_and_complete_artifacts(installed_cli, tmp_path):
         "heldout": {"first": 910000, "last": 910079, "pairs": 80},
     }
     assert len(summary["provenance"]["arena_py"]) == 64
+    # Complete RC4 CLI output, independent of package/source provenance.
+    assert sha256((out / "matches.csv").read_bytes()).hexdigest() == "c94f54ad2c0b8c43969e59e1a558f8b2907da35ca10795148be835801de4c857"
+    assert sha256((out / "decisions.jsonl").read_bytes()).hexdigest() == "6445e5fa5ab8b6a294350527a4e44f5878a4a9f0768b6710906928adda93de5c"
     seen = set()
     for record in (out / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines():
         digest, filename = record.split("  ", 1)

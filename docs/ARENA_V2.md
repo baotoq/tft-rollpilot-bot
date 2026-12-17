@@ -14,7 +14,7 @@ Open `arena-monitor.html` locally. Use Play/Pause, previous/next round, speed or
 
 The event key uses the rules identifier, original integer seed, purpose, round number, stable identity and draw counter. Per-entrant stall streams do not share state. Pair ordering comes from per-entrant round keys, independent of any stall. Combat uses a canonical pair identity and a separate stream, so a pair's jitter doesn't shift if a young crew spends more draws. Actual purchases and crew powers can change outcomes; if the remaining field changes, legitimate opponents and byes may also change. Do not infer identical trajectories across strategies just from isolated randomness.
 
-Version 1 remains the default for `simulate`. Its package files, v1 replay and frozen RC3 benchmark runner are unchanged. The frozen RC3 `benchmark` matches, statistics and decision traces are unchanged; metadata records the current package version, so its report footer, summary provenance and checksum manifest change. Arena v2 is opt-in with `--rules v2`.
+Version 1 remains the default for `simulate`. RC4 preserved its package files, v1 replay and frozen RC3 benchmark runner. [RC5](../reports/tempo-ab.md) introduces an optional reserve cap and a Pilot-only hook; source hashes change, default replay data do not. The frozen RC3 `benchmark` matches, statistics and decision traces are unchanged; metadata records the current package version, so its report footer, summary provenance and checksum manifest change. Arena v2 is opt-in with `--rules v2`.
 
 ## Frozen evaluation protocol
 

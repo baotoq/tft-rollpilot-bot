@@ -1,6 +1,19 @@
-# RollPilot 0.2.0rc4 · chạy thử offline
+# RollPilot 0.2.0rc5 · chạy thử offline
 
 **Chưa phải GA.** Bản này phân tích ảnh đã lưu sau trận, không đăng nhập, không can thiệp game, không tự bấm roll. Không cần đưa ảnh cá nhân lên mạng.
+
+## So sánh Tempo gốc với bản hạ dự trữ
+
+Trong gói RC5, mở **tempo-study/report.html** để xem ngay. Chọn **Đổi thắng/thua** để xem seed 940078 ở vòng 6: bản thử thắng vòng đó nhưng về hạng 5, bản gốc về nhất. Trên **cùng 100 seed mới**, bản gốc thắng 18 trận, bản thử thắng 17 trận. Cả hai bị loại sớm 1 lần. **Giữ bản gốc**.
+
+Để chạy lại từ mã nguồn, cài [uv](https://docs.astral.sh/uv/) rồi chạy trong thư mục có `pyproject.toml`:
+
+```sh
+uv sync --locked --python 3.12
+uv run --locked rollpilot tempo-ab --output tempo-study-new
+```
+
+Mở **tempo-study-new/report.html**. Có thể lọc theo thay đổi dự trữ, hành động hoặc kết quả về nhất. `matches.csv` và `decisions.jsonl` gồm cả 450 trận phát triển và 200 trận kiểm định. Không so trực tiếp với tỷ lệ RC4 vì khác seed. [Chi tiết](reports/tempo-ab.md).
 
 ## Thử ngay
 

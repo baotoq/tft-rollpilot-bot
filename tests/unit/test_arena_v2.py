@@ -1,5 +1,6 @@
 from collections import Counter
 from hashlib import sha256
+import json
 from pathlib import Path
 
 import pytest
@@ -8,10 +9,20 @@ from rollpilot import arena, arena_v2, benchmark
 from rollpilot.arena_player import render_player
 
 
-def test_v1_policy_and_benchmark_files_are_frozen():
-    # The RC3 output embeds these complete source digests, not just the interface version.
-    assert sha256(Path(arena.__file__).read_bytes()).hexdigest() == "467e475114ba609dfb1586127758e4beba28aa7d43bc3e47064d120ae0340e9b"
+def test_benchmark_file_is_frozen():
     assert sha256(Path(benchmark.__file__).read_bytes()).hexdigest() == "4c17dc8c93b4cb4eb79f82eeb5fb484bb1d376d1a39a116e64ddaa050eca08d2"
+
+
+@pytest.mark.parametrize("engine,digest", [
+    (arena, "eeb732c00a63042bb4274f9eb63b58ac216b3745be86bd6980514d4cefe9981c"),
+    (arena_v2, "cda6fb25b5f2077e2b036966035ad6add5f1058025a9db937c4236ad70910513"),
+])
+def test_rc4_replay_behavior_is_frozen(engine, digest):
+    # RC5 adds an optional reserve cap. Pin actual full RC4 replays, with and
+    # without audit data, as well as both legacy CSV/JSONL contracts.
+    runs = [engine.simulate(seed=seed, style=style, audit=audit)
+            for style in arena.STYLES for seed in (0, 1, 42, 1337, arena.MAX_SEED) for audit in (False, True)]
+    assert sha256(json.dumps(runs, sort_keys=True, separators=(",", ":")).encode()).hexdigest() == digest
 
 
 def test_extra_pilot_draw_does_not_move_rival_offers_pairing_or_jitter(monkeypatch):

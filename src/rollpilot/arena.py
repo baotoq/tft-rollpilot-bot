@@ -91,7 +91,8 @@ def _stall(rng: Random, capacity: int) -> list[int]:
     return [rng.choice(tiers) + 4 * rng.randrange(3) for _ in range(3)]
 
 
-def _prepare(entrant: Entrant, rng: Random, number: int, *, audit: bool = False) -> dict:
+def _prepare(entrant: Entrant, rng: Random, number: int, *, audit: bool = False,
+             reserve_cap: int | None = None) -> dict:
     style = STYLES[entrant.style]
     opening = entrant.shards
     if audit:
@@ -106,6 +107,8 @@ def _prepare(entrant: Entrant, rng: Random, number: int, *, audit: bool = False)
     reserve = 0 if number == MAX_ROUNDS else (
         max(0, style.reserve - 5) if under_pressure else style.reserve
     )
+    if reserve_cap is not None:  # An experiment may lower, never raise, the normal floor.
+        reserve = min(reserve, max(0, reserve_cap))
     spent = dict(recruit=0, expand=0, refresh=0)
     recruits = fusions = refreshes = 0
 

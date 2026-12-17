@@ -1,6 +1,15 @@
 # RollPilot · offline review
 
-**0.2.0rc4, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
+**0.2.0rc5, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
+
+## Compare Tempo on 100 new paired seeds
+
+```sh
+uv sync --locked --python 3.12
+uv run --locked rollpilot tempo-ab --output tempo-study
+```
+
+Open `tempo-study/report.html` for a local, round-by-round A/B comparison. On 100 new synthetic seed pairs the original won 18 times and the lower reserve won 17, with one early knockout each. **Keep the original.** No live match data or account required. [Protocol](docs/TEMPO_AB.md) · [Results and reproduction](reports/tempo-ab.md)
 
 ## Try without game data
 

@@ -49,6 +49,9 @@ def _parser() -> _Parser:
     output = arena.add_mutually_exclusive_group()
     output.add_argument("--html", type=Path, help="Create a standalone local static replay.")
     output.add_argument("--player", type=Path, help="Create an interactive local replay from this simulated match.")
+    experiment = commands.add_parser("tempo-ab", help="Reproduce the paired offline Tempo reserve experiment.",
+                                     allow_abbrev=False)
+    experiment.add_argument("--output", type=Path, required=True, help="New local directory; no data inputs.")
     evaluation = commands.add_parser("evaluate", help="Run the fixed 100-seed fictional Arena v2 holdout.",
                                      allow_abbrev=False)
     evaluation.add_argument("--output", type=Path, required=True, help="New local directory; no data inputs.")
@@ -56,7 +59,7 @@ def _parser() -> _Parser:
                                     allow_abbrev=False)
     benchmark.add_argument("--split", choices=("all", "tuning", "heldout"), default="all")
     benchmark.add_argument("--output", type=Path, required=True, help="New local directory; no data inputs.")
-    for command in (inspect, recommend, review, demo, prepare, arena, benchmark, evaluation):
+    for command in (inspect, recommend, review, demo, prepare, arena, benchmark, evaluation, experiment):
         command.add_argument("--json", action="store_true", help="Write structured JSON.")
     for command in (recommend, review):
         command.add_argument("--target", metavar="NAME", action="append", default=[],
@@ -122,6 +125,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         parsed = _parser().parse_args(args)
         json_output = parsed.json
+        if parsed.command == "tempo-ab":
+            from .tempo_ab import export
+            try:
+                report = export(parsed.output, version("rollpilot"))
+            except OSError as error:
+                raise RollPilotError("export_error", "Use a new writable output directory whose parent exists.",
+                                     status=1) from error
+            except ValueError as error:
+                raise RollPilotError("protocol_error", str(error), status=1) from error
+            if json_output:
+                print(json.dumps(report, ensure_ascii=False, sort_keys=True))
+            else:
+                a, b = (report["holdout"][k]["wins"]["count"] for k in ("control", "candidate"))
+                choice = "retain candidate for study" if report["paired"]["keep_candidate"] else "keep control"
+                print(f"Fictional Tempo A/B: {a} vs {b} wins on {report['paired']['pairs']} pairs; {choice}.")
+                print(f"Local report: {str(parsed.output / 'report.html')!r}")
+            return 0
         if parsed.command == "evaluate":
             from .arena_evaluation import export
             try:

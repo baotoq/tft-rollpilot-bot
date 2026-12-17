@@ -1,6 +1,7 @@
 """Versioned synthetic Arena engine with event-keyed deterministic RNG streams."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from hashlib import sha256
 import json
@@ -56,6 +57,11 @@ def _pair_roster(remaining: list[arena.Entrant], entropy: Entropy, round_: int):
 
 def simulate(*, seed: int, style: str, audit: bool = False) -> dict:
     """Complete a fictional tournament without reading, writing or viewing any source."""
+    return _run(seed=seed, style=style, audit=audit, prepare_pilot=arena._prepare)
+
+
+def _run(*, seed: int, style: str, audit: bool, prepare_pilot: Callable[..., dict]) -> dict:
+    """Only the Pilot's preparation can vary in a controlled experiment."""
     if type(seed) is not int or not 0 <= seed <= arena.MAX_SEED:
         raise ValueError(f"Seed must be an integer from 0 to {arena.MAX_SEED}.")
     if style not in arena.STYLES:
@@ -69,8 +75,11 @@ def simulate(*, seed: int, style: str, audit: bool = False) -> dict:
     rounds: list[dict] = []
     for number in range(1, arena.MAX_ROUNDS + 1):
         living = [e for e in entrants if e.vitality > 0]
-        prepared = [arena._prepare(e, _Stream(entropy, "stall", number, (e.name,)), number,
-                                   audit=audit and e is focus) for e in living]
+        prepared = []
+        for entrant in living:
+            prepare = prepare_pilot if entrant is focus else arena._prepare
+            stall = _Stream(entropy, "stall", number, (entrant.name,))
+            prepared.append(prepare(entrant, stall, number, audit=audit and entrant is focus))
         strength.update({state["name"]: state["power"] for state in prepared})
         pairs, bye = _pair_roster(living, entropy, number)
         combats = [arena._duel(left, right, strength, number,
