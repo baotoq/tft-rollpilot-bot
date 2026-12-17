@@ -5,15 +5,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 from importlib.resources import files
 from importlib.resources.abc import Traversable
+from io import BytesIO
 import json
 from pathlib import Path, PurePosixPath
 
+from PIL import Image
 import cv2
 import numpy as np
 from numpy.typing import NDArray
 
 from .domain import (
     Anchor,
+    HEIGHT,
+    WIDTH,
     Box,
     CatalogEntry,
     GeometryLimits,
@@ -28,6 +32,8 @@ from .domain import (
     box_fits,
     validate_boxes,
 )
+
+from .files import MAX_METADATA, digest, read_file, unique_object
 
 type Raster = NDArray[np.uint8]
 
@@ -48,8 +54,18 @@ def _array(value: object) -> list:
     return value
 
 
-def _metadata(document: Traversable) -> RecognitionProfile:
-    raw = json.loads(document.read_text(encoding="utf-8"))
+def _read(source: Traversable, limit: int) -> bytes:
+    if isinstance(source, Path):
+        return read_file(source, limit=limit)
+    with source.open("rb") as handle:
+        result = handle.read(limit + 1)
+    if len(result) > limit:
+        raise ValueError("Packaged resource exceeds size limit.")
+    return result
+
+
+def _metadata(data: bytes) -> RecognitionProfile:
+    raw = json.loads(data.decode("utf-8"), object_pairs_hook=unique_object)
     if not isinstance(raw, dict):
         raise ValueError("The profile must contain a JSON object.")
     raw["catalog"] = tuple(
@@ -72,7 +88,20 @@ def _metadata(document: Traversable) -> RecognitionProfile:
 def _decode(data: bytes) -> Raster | None:
     if not data:
         return None
-    return cv2.imdecode(np.frombuffer(data, dtype=np.uint8), _DECODE_FLAGS)
+    # Probe the encoded dimensions before handing bytes to a native decoder.
+    # Restrict the input formats; do not enable network-capable image plugins.
+    try:
+        with Image.open(BytesIO(data), formats=("PNG", "JPEG")) as header:
+            if header.width * header.height > 4096 * 2160 or getattr(header, "is_animated", False):
+                raise ValueError("Outside the supported still-image limits.")
+            dimensions = header.size
+            header.verify()
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+        raise ValueError("Invalid PNG/JPEG image.") from error
+    result = cv2.imdecode(np.frombuffer(data, dtype=np.uint8), _DECODE_FLAGS)
+    if result is not None and result.shape[1::-1] != dimensions:
+        raise ValueError("Inconsistent raster dimensions.")
+    return result
 
 
 def _detail(image: Raster) -> float:
@@ -91,11 +120,17 @@ def _relative_ref(root: Traversable, reference: str) -> Traversable:
     path = PurePosixPath(reference)
     if not path.parts or path.is_absolute() or ".." in path.parts:
         raise ValueError(f"Invalid relative reference path {reference!r}.")
-    return root.joinpath(*path.parts)
+    candidate = root.joinpath(*path.parts)
+    if isinstance(candidate, Path) and isinstance(root, Path):
+        if not candidate.resolve().is_relative_to(root.resolve()):
+            raise ValueError("Reference lies outside its profile directory.")
+    return candidate
 
 
-def _reference(root: Traversable, name: str) -> Raster:
-    image = _decode(_relative_ref(root, name).read_bytes())
+def _reference(root: Traversable, name: str, digests: dict[str, str]) -> Raster:
+    encoded = _read(_relative_ref(root, name), 3 * 1024 * 1024)
+    digests[name] = digest(encoded)
+    image = _decode(encoded)
     if image is None or min(image.shape[:2]) < 2 or _detail(image) == 0:
         raise ValueError(f"Reference {name!r} must be readable and textured.")
     image.setflags(write=False)
@@ -139,23 +174,43 @@ def _validate_card_refs(profile: RecognitionProfile, references: tuple[Raster, .
         raise ValueError("Every visibility region must have detail in each card reference.")
 
 
-def load_profile(path: Path | None = None) -> VisionProfile:
+def load_profile(path: Path | None = None, *, require_lock: bool = False) -> VisionProfile:
     if path is None:
         root = files("rollpilot").joinpath("resources")
         document = root.joinpath("profile.json")
     else:
         root, document = path.parent, path
     try:
-        profile = _metadata(document)
-        anchors = tuple(_reference(root, anchor.reference) for anchor in profile.anchors)
+        metadata = _read(document, MAX_METADATA)
+        profile = _metadata(metadata)
+        references = sum(len(item.reference_crops) for item in profile.catalog)
+        if references + len(profile.empty_references) > 512 or len(profile.visibility_regions) > 16:
+            raise ValueError("Profile exceeds reference or visibility region budget.")
+        used = 0
+        digests = {}
+
+        def read_ref(name: str) -> Raster:
+            nonlocal used
+            raster = _reference(root, name, digests)
+            used += raster.nbytes
+            if used > 128 * 1024 * 1024:
+                raise ValueError("Decoded profile exceeds memory budget.")
+            return raster
+
+        anchors = tuple(read_ref(anchor.reference) for anchor in profile.anchors)
         _validate_anchors(profile, anchors)
         champions = tuple(
-            tuple(_reference(root, name) for name in entry.reference_crops)
+            tuple(read_ref(name) for name in entry.reference_crops)
             for entry in profile.catalog
         )
-        empties = tuple(_reference(root, name) for name in profile.empty_references)
+        empties = tuple(read_ref(name) for name in profile.empty_references)
         cards = tuple(image for group in champions for image in group) + empties
         _validate_card_refs(profile, cards)
+        lock = root.joinpath(f"{Path(document.name).stem}.lock.json")
+        if require_lock or lock.is_file() or (isinstance(lock, Path) and lock.is_symlink()):
+            pinned = json.loads(_read(lock, MAX_METADATA).decode("utf-8"), object_pairs_hook=unique_object)
+            if pinned != {"profile_digest": digest(metadata), "reference_digests": digests}:
+                raise ValueError("Profile or reference digests do not match the lock.")
     except (
         OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError,
         RecursionError, cv2.error,
@@ -166,20 +221,21 @@ def load_profile(path: Path | None = None) -> VisionProfile:
     return VisionProfile(profile, anchors, champions, empties)
 
 
-def _screenshot(image: str, profile: RecognitionProfile) -> tuple[Screenshot, Raster]:
+def read_screenshot(image: str) -> tuple[Screenshot, Raster, str]:
     try:
-        raster = _decode(Path(image).read_bytes())
+        content = read_file(Path(image))
+        raster = _decode(content)
     except (OSError, ValueError, cv2.error) as error:
         raise RollPilotError("unreadable_image", f"Cannot read screenshot {image!r}.") from error
     if raster is None:
         raise RollPilotError("unreadable_image", f"Cannot read screenshot {image!r}.")
     height, width = raster.shape[:2]
-    if (width, height) != (profile.width, profile.height):
+    if (width, height) != (WIDTH, HEIGHT):
         raise RollPilotError(
             "wrong_resolution",
-            f"Screenshot is {width} × {height} px. Expected {profile.width} × {profile.height} px.",
+            f"Screenshot is {width} × {height} px. Expected {WIDTH} × {HEIGHT} px.",
         )
-    return Screenshot(image, width, height), raster
+    return Screenshot(image, width, height), raster, digest(content)
 
 
 def _best_peak(image: Raster, reference: Raster) -> tuple[float, tuple[int, int]] | None:
@@ -278,10 +334,14 @@ def _classify(card: Raster, loaded: VisionProfile) -> tuple[SlotState, str | Non
 
 
 def inspect_image(image: str, profile: VisionProfile) -> Shop:
-    screenshot, raster = _screenshot(image, profile.metadata)
+    return inspect_frame(image, profile)[0]
+
+
+def inspect_frame(image: str, profile: VisionProfile) -> tuple[Shop, Raster, str]:
+    screenshot, raster, sha = read_screenshot(image)
     boxes = _locate(raster, profile)
     slots = []
     for index, box in enumerate(boxes, start=1):
         state, name = _classify(_crop(raster, box), profile)
         slots.append(Slot(index, box, state, name))
-    return Shop(screenshot, tuple(slots), profile.metadata)
+    return Shop(screenshot, tuple(slots), profile.metadata), raster, sha

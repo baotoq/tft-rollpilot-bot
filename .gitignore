@@ -234,3 +234,10 @@ Thumbs.db
 
 # Generated offline acceptance overlays and per-run details
 /reports/generated/
+
+# Player data and locally calibrated profiles stay off Git.
+/tests/fixtures/acceptance/
+/tests/fixtures/calibration/
+/tests/fixtures/android/
+/private/
+/reports/verification.json

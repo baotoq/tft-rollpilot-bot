@@ -1,0 +1,37 @@
+# RollPilot 0.2.0rc1 · chạy thử sau trận
+
+**Chưa phải GA.** Bản này phân tích ảnh đã lưu sau trận, không đăng nhập, không can thiệp game, không tự bấm roll. Không cần đưa ảnh cá nhân lên mạng.
+
+## Thử ngay
+
+Giải nén gói, vào thư mục mã nguồn. Cài [uv](https://docs.astral.sh/uv/) nếu máy chưa có. Chạy:
+
+```sh
+uv sync --locked --python 3.12
+uv run --locked rollpilot demo trial
+```
+
+Mở **trial/review.html**. Trên Mac: `open trial/review.html`. Dùng thư mục mới nếu chạy lần nữa. Ảnh mẫu là các hình tự tạo để kiểm tra phần mềm, **không phải tướng TFT**.
+
+| Ô | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|
+| Kết quả | Trùng mục tiêu | Chưa rõ | Trống | Trùng mục tiêu | Khác |
+
+## Thử với ảnh công khai cũ
+
+Lệnh đầu tải ba ảnh hướng dẫn BlueStacks, kiểm tra mã SHA-256 rồi tạo hồ sơ riêng. Lệnh sau đọc một ảnh đã lưu. Chỉ dùng để minh họa: ảnh Set 3 đã qua cắt và đổi kích thước, không tính vào kiểm thử bản mới.
+
+```sh
+uv run --locked python scripts/prepare_public_shop_demo.py
+uv run --locked rollpilot inspect reports/generated/public-shop/beginner.png --profile reports/generated/public-shop/profile.json
+```
+
+Kết quả: ô trống, Malphite, Graves, Zoe, chưa rõ. Không có ảnh của bên thứ ba trong gói tải về.
+
+## Kiểm tra điều kiện phát hành
+
+```sh
+uv run --locked python scripts/release_check.py --json
+```
+
+Trạng thái hiện tại là **blocked**, mã thoát 1. Chưa có hồ sơ nhận diện và bộ ảnh gốc 1280 × 720 của cùng một bản TFT Mobile tiếng Anh đã kiểm chứng. Ít nhất 30 ảnh kiểm định phải khác các ảnh hiệu chỉnh. Còn cần 5 người thử lần đầu, 3 ảnh Android xác nhận sau kiểm định và rà soát đăng ký Riot trước phát hành cho người chơi. Xem `docs/RELEASE.md` và `reports/rc-verification.md`. Mã nguồn không tự xuất bản hoặc gửi ảnh đi.

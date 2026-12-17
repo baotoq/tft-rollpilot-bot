@@ -9,7 +9,7 @@ import pytest
 from rollpilot.domain import Slot, box_fits, validate_boxes
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURES = ROOT / "tests" / "fixtures"
+FIXTURES = Path(os.environ.get("ROLLPILOT_FIXTURES", ROOT / "tests" / "fixtures")).resolve()
 
 
 def read_json(path):
@@ -100,9 +100,13 @@ def acceptance_cases(profile_metadata):
         for slot in slots:
             assert slot.name is None or slot.name in baseline["catalog"]
         assert isinstance(shop["targets"], list) and shop["targets"]
+        assert all(isinstance(t, str) and t.strip() and not t.startswith("-") for t in shop["targets"])
         shop["image"] = image
     for error in manifest["errors"]:
-        assert error["id"] not in case_ids, error
+        assert re.fullmatch(r"[A-Za-z0-9_-]+", error["id"]) and error["id"] not in case_ids, error
+        assert error["args"][0] in {"inspect", "recommend"}
+        assert len(error["args"]) % 2 == 1
+        assert all(option == "--target" for option in error["args"][1::2])
         case_ids.add(error["id"])
         error["image"] = relative_file(path.parent, error["path"])
     return baseline, manifest
@@ -110,7 +114,7 @@ def acceptance_cases(profile_metadata):
 
 @pytest.fixture(scope="session")
 def evidence_dir(acceptance_cases):
-    directory = ROOT / "reports" / "generated"
+    directory = Path(os.environ.get("ROLLPILOT_EVIDENCE", ROOT / "reports" / "generated"))
     directory.mkdir(parents=True, exist_ok=True)
     return directory
 

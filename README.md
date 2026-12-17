@@ -1,35 +1,43 @@
-# TFT RollPilot Bot
+# RollPilot · offline review
 
-RollPilot reads five shop slots from a saved TFT Mobile screenshot. It can recommend Stop, Reroll, or Insufficient information for a list of target champions. The player performs all game actions manually.
+**0.2.0rc1, not GA.** Review the five slots in a **saved, post-match** TFT Mobile screenshot. No game account, screen capture, emulator, network or device control is part of review. A frozen, current mobile recognition profile is **not** bundled. The built-in demo uses original geometric markers, not game assets. [Tiếng Việt: chạy thử](QUICKSTART.vi.md) · [Evidence and release gate](docs/RELEASE.md)
 
-## Install
+## Try without game data
 
-Use Python 3.12 and [uv](https://docs.astral.sh/uv/).
+From the source directory, with [uv](https://docs.astral.sh/uv/) installed:
 
 ```sh
 uv sync --locked --python 3.12
-uv run --locked rollpilot --help
+uv run --locked rollpilot demo trial
 ```
 
-## Read a saved shop
+Open `trial/review.html` locally. Expect matches at 1 and 4, unknown at 2, confirmed empty at 3 and a different marker at 5. No third-party scripts or fonts are loaded. Use a new directory each run. The initial package installation needs the Python package index; the installed tool is offline.
 
-The MVP is designed for original, uncropped 1280 × 720 landscape screenshots from one English-language TFT Mobile release and set. Use PNGs for calibration and acceptance. This checkout has no calibrated TFT release, set, or champion catalog yet. The commands require a frozen recognition profile and report `profile_error` until one is installed or supplied locally.
+## Review one saved frame
 
 ```sh
-uv run --locked rollpilot inspect shop.png
-uv run --locked rollpilot recommend shop.png --target 'Champion Name' --json
+uv run --locked rollpilot review trial/shop.png --profile trial/profile.json \
+  --set Synthetic --release Synthetic --target Prism --output another.html --json
 ```
 
-Replace `Champion Name` with a champion in the profile catalog. Repeat `--target` for additional champions. Inspection shows each slot's original pixel box and either a champion name, Confirmed empty, or Unknown. A recommendation points to every matched target slot or every slot that needs another look. Reroll requires five known slots and no target match.
+The report embeds only the five observed card crops, names, coordinates, profile details and a partial input digest, never the entire screen or local path. Treat it as private: **inspect the actual crops before sharing**. Target names are optional and repeatable. The supplied release and set must agree with the chosen profile; they are declarations, not independently inferred from pixels. The CLI never guesses that an unreadable slot is empty.
 
-The [public-image demo](reports/calibration.md#public-image-demo) provides a reproducible trial on two historical Set 3 shops with a five-champion profile.
-
-## Verify
+The original offline commands are preserved for saved-image inspection and historical decision-rule tests. Do not use them during a match. The decision rule is not a live coaching feature.
 
 ```sh
-uv run --locked pytest tests/unit tests/contract tests/acceptance -rs
+uv run --locked rollpilot inspect trial/shop.png --profile trial/profile.json --json
+uv run --locked rollpilot recommend trial/shop.png --profile trial/profile.json --target Prism --json
 ```
 
-The unit and CLI contract tests exercise the decision logic and offline pipeline with generated images. The TFT acceptance tests require a frozen profile and independently labeled originals. After the saved-image acceptance checks pass, the separate Android procedure uses ADB only to capture screenshots for review.
+For older workflows, `ROLLPILOT_PROFILE` is supported. Explicit `--profile` wins. Without either, a missing packaged profile returns `profile_error`, not made-up labels. Only use a profile from a trusted source. All screenshot inputs are bounded local PNG/JPEG stills (≤8 MiB); real evidence requires original **English, uncropped 1280 × 720 landscape PNGs**. [Prepare a profile](docs/RELEASE.md#calibrate) · [Public historical demo](reports/calibration.md#public-image-demo)
 
-See the [quickstart](specs/001-tft-rollpilot-mvp/quickstart.md), [evidence contract](specs/001-tft-rollpilot-mvp/contracts/evidence.md), and [offline validation status](reports/offline-acceptance.md).
+## Verify locally
+
+```sh
+uv run --locked pytest -q tests/unit tests/contract
+uv run --locked python scripts/release_check.py --json
+```
+
+The second command should return **exit 1, blocked** here. Software tests cannot replace real gameplay evidence. The manual release gate runs acceptance against separate private inputs and never publishes. See the [RC verification record](reports/rc-verification.md).
+
+RollPilot is an independent project, not endorsed by Riot Games. Teamfight Tactics and related marks belong to Riot Games. Review [Riot's TFT policies](https://developer.riotgames.com/docs/tft) and registration obligations before making a product available to players.

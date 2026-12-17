@@ -7,6 +7,7 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict
 import json
+from importlib.metadata import version
 import os
 from pathlib import Path
 import sys
@@ -22,16 +23,29 @@ class _Parser(argparse.ArgumentParser):
 
 def _parser() -> _Parser:
     parser = _Parser(prog="rollpilot", allow_abbrev=False)
+    parser.add_argument("--version", action="version", version=f"RollPilot {version('rollpilot')}")
     commands = parser.add_subparsers(dest="command", required=True)
     inspect = commands.add_parser("inspect", help="Read the five shop slots.", allow_abbrev=False)
     recommend = commands.add_parser(
-        "recommend", help="Read the shop and recommend whether to reroll.", allow_abbrev=False
+        "recommend", help="Evaluate the historical decision rule on a saved post-match frame.", allow_abbrev=False
     )
-    for command in (inspect, recommend):
+    review = commands.add_parser("review", help="Save a private post-match HTML contact sheet.", allow_abbrev=False)
+    review.add_argument("--output", type=Path, required=True, help="New local HTML file.")
+    review.add_argument("--set", required=True, help="Declared set; must match the profile exactly.")
+    review.add_argument("--release", required=True, help="Declared release; must match the profile exactly.")
+    demo = commands.add_parser("demo", help="Try a synthetic offline review.", allow_abbrev=False)
+    demo.add_argument("directory", type=Path, help="New local directory for the sample.")
+    prepare = commands.add_parser("calibrate", help="Compile manually labeled local references.", allow_abbrev=False)
+    prepare.add_argument("recipe", type=Path)
+    prepare.add_argument("directory", type=Path, help="New private profile directory.")
+    for command in (inspect, recommend, review):
         command.add_argument("image", metavar="IMAGE", help="Original saved screenshot.")
+        command.add_argument("--profile", type=Path, help="Local recognition profile JSON.")
+    for command in (inspect, recommend, review, demo, prepare):
         command.add_argument("--json", action="store_true", help="Write structured JSON.")
-    recommend.add_argument("--target", metavar="NAME", action="append", default=[],
-                           help="Canonical target name. Repeat for multiple targets.")
+    for command in (recommend, review):
+        command.add_argument("--target", metavar="NAME", action="append", default=[],
+                             help="Canonical target name. Repeat for multiple targets.")
     return parser
 
 
@@ -96,7 +110,29 @@ def main(argv: Sequence[str] | None = None) -> int:
         with _quiet_native_stderr():
             from .vision import inspect_image, load_profile
 
-            override = os.environ.get("ROLLPILOT_PROFILE")
+            if parsed.command == "calibrate":
+                from .calibration import compile_profile
+                info = compile_profile(parsed.recipe, parsed.directory)
+                print(json.dumps(info) if json_output else
+                      f"Candidate profile only: {info['champions']} names. Validate before use.")
+                return 0
+            if parsed.command in ("demo", "review"):
+                from .review import review
+                if parsed.command == "demo":
+                    from .calibration import make_demo
+                    make_demo(parsed.directory)
+                    parsed.profile = parsed.directory / "profile.json"
+                    parsed.image = str(parsed.directory / "shop.png")
+                    parsed.output = parsed.directory / "review.html"
+                    parsed.release = parsed.set = "Synthetic"
+                    parsed.target = ["Prism"]
+                override = parsed.profile or os.environ.get("ROLLPILOT_PROFILE")
+                profile = load_profile(Path(override) if override else None)
+                info = review(parsed.image, profile, parsed.target, parsed.release,
+                              parsed.set, parsed.output)
+                print(json.dumps(info) if json_output else f"Post-match review: {parsed.output}")
+                return 0
+            override = parsed.profile or os.environ.get("ROLLPILOT_PROFILE")
             profile = load_profile(Path(override) if override else None)
             targets = None
             if parsed.command == "recommend":

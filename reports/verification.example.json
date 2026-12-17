@@ -1,0 +1,49 @@
+{
+  "binding": {
+    "profile_digest": "",
+    "calibration_digest": "",
+    "acceptance_digest": "",
+    "source_digest": ""
+  },
+  "original_english_mobile_pngs": false,
+  "permission_to_use": false,
+  "labels_independent": false,
+  "overlay_review_passed": false,
+  "profile_calibrated_before_holdout": false,
+  "offline_verified_at": "",
+  "participants": [
+    {
+      "id": "",
+      "first_use_uncoached": false,
+      "responses": {
+        "match": {"slots": [], "explanation": "", "reason_verified": false},
+        "known": {"slots": [], "explanation": "", "reason_verified": false},
+        "uncertain": {"slots": [], "explanation": "", "reason_verified": false}
+      }
+    }
+  ],
+  "android": {
+    "model": "",
+    "android_version": "",
+    "display": "",
+    "resolution": [1280, 720],
+    "locale": "en",
+    "release": "",
+    "set": "",
+    "captures": [
+      {
+        "id": "",
+        "captured_at": "",
+        "path": "",
+        "sha256": "",
+        "slots": [],
+        "targets": [],
+        "expected": {"outcome": "", "related_slots": []},
+        "manually_verified": false
+      }
+    ]
+  },
+  "riot_registration_reference": "",
+  "offline_scope_reviewed": false,
+  "maintainer_signoff": ""
+}
